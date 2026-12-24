@@ -7,7 +7,7 @@ Paste a script or upload your own recording; get a narrated 1080p video with wor
 Needs Python 3.11+ and ffmpeg. On Linux also `libegl1 libgl1`.
 
     python -m venv .venv
-    .venv/bin/pip install -r requirements.txt      # Windows: .venv\Scripts\pip
+    .venv/bin/pip install -r app/requirements.txt      # Windows: .venv\Scripts\pip
     .venv/bin/python setup_models.py               # once, about 2 GB
     .venv/bin/python -m uvicorn app.server:app --port 8000
 

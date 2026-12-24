@@ -1,5 +1,5 @@
 *
-!requirements.txt
+!app/requirements.txt
 !setup_models.py
 !assets
 !static
