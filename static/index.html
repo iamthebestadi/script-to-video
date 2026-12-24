@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Script to Video</title>
+<style>
+:root{--bg:#f4f5f8;--card:#fff;--ink:#141a2a;--mute:#5d667b;--line:#dce0e9;--acc:#1f5eff;--soft:#eaf0ff;--bad:#b3261e}
+@media(prefers-color-scheme:dark){:root{--bg:#0e121b;--card:#171d2a;--ink:#edf0f7;--mute:#9aa4ba;--line:#2a3345;--acc:#6b95ff;--soft:#1e2a47;--bad:#ff8a80}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+header{padding:18px 24px 0;max-width:1360px;margin:auto}h1{font-size:20px;margin:0}h2{font-size:15px;margin:0 0 10px}
+main{display:grid;grid-template-columns:340px minmax(0,1fr) 320px;gap:18px;padding:16px 24px 40px;max-width:1360px;margin:auto;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}.stick{position:sticky;top:16px}
+textarea,input[type=text],input[type=email],input[type=password],select{width:100%;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px}
+textarea{resize:vertical}#script{min-height:230px}label{display:block;font-size:13px;color:var(--mute);margin-top:12px}label.row{display:flex;gap:8px;align-items:center;color:var(--ink)}
+label select,label input[type=range]{margin-top:4px;width:100%}
+button{font:inherit;font-weight:600;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:8px 13px;cursor:pointer}
+button:hover{border-color:var(--acc)}button.main{background:var(--acc);border-color:var(--acc);color:#fff;width:100%;margin-top:14px;padding:11px}
+@media(prefers-color-scheme:dark){button.main{color:#0b1020}}button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.scene{border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px;background:var(--card);cursor:pointer}.scene.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.scene .top{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--mute);margin-bottom:6px}.top button{padding:2px 8px;font-size:13px;margin-left:4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chip{display:flex;align-items:center;gap:6px;background:var(--soft);border-color:transparent;padding:4px 9px;font-size:13px;min-height:34px}.chip img{width:24px;height:24px}
+.empty{color:var(--mute);text-align:center;padding:50px 20px}#view{width:100%;border-radius:10px;display:block;background:#05070f;max-height:66vh;object-fit:contain}
+progress{width:100%;height:8px;accent-color:var(--acc)}#msg{font-size:13px;color:var(--mute);min-height:20px;margin:8px 0 0}#msg.bad{color:var(--bad)}
+.links{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.links a{color:var(--acc);font-weight:600}
+dialog{border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);width:min(520px,94vw)}dialog::backdrop{background:#0008}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px;max-height:46vh;overflow:auto;margin:12px 0}#grid button{padding:8px}#grid img{width:100%;display:block}
+.kept{font-size:13px;margin-top:6px;overflow-wrap:anywhere}.kept button,.item button{padding:2px 8px;font-size:13px}.item{border-top:1px solid var(--line);padding:10px 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.item span{flex:1 1 180px;overflow-wrap:anywhere}.item small{color:var(--mute);display:block}.item a{color:var(--acc)}
+[hidden]{display:none!important}
+@media(max-width:1050px){main{grid-template-columns:1fr;padding:14px}.stick{position:static}}
+</style></head><body>
+<header><h1>Script to Video</h1>
+<div id="bar2" class="links" hidden style="align-items:center"><input type="text" id="pname" maxlength="120" aria-label="Project name" placeholder="Project name" style="flex:1 1 180px;width:auto;max-width:360px"><span id="saved" role="status" style="font-size:13px;color:var(--mute)"></span>
+<button id="pnew">New project</button><button id="popen">My projects</button><button id="vopen">My videos</button><button id="out">Sign out</button></div></header>
+<main>
+<section class="card">
+ <h2>Script</h2>
+ <textarea id="script" aria-label="Script" placeholder="Paste your script here. Put notes in [brackets] and they won't be spoken. Marathi, Hindi and English work."></textarea>
+ <div class="links"><button id="open">Upload .txt</button><input id="file" type="file" accept=".txt,.md,text/plain" hidden><button id="openrec">Use my audio</button><input id="rec" type="file" accept="audio/*,video/*,.mp3,.wav,.m4a,.aac,.flac,.opus,.ogg,.mp4,.mov,.webm,.mkv" hidden></div>
+ <div id="recbox" hidden><p style="margin:12px 0 0;overflow-wrap:anywhere">Audio: <b id="recname"></b> <button id="recrm" style="padding:2px 8px;font-size:13px">Remove</button></p>
+ <label>Language spoken<select id="reclang"><option value="auto">Detect automatically</option><option value="mr">Marathi</option><option value="hi">Hindi, हिंदी captions</option><option value="hinglish">Hindi, English letters (Hinglish)</option><option value="en">English</option></select></label>
+ <p style="margin:8px 0 0;font-size:13px;color:var(--mute)">Your recording becomes the sound of the video. For exact captions, also paste its script above. Leave the box empty to have the words written for you.</p></div>
+ <button class="main" id="plan">Create scenes</button>
+ <label>Picture style<select id="art"><option value="devotional">Devotional painting</option><option value="cinematic">Cinematic realistic</option><option value="storybook">3D storybook</option></select></label>
+ <label class="tts">Voice<select id="voice"></select></label>
+ <label class="tts">Speed <span id="sv">1.05</span>x<input id="speed" type="range" min="0.7" max="1.5" step="0.05" value="1.05"></label>
+ <label>Look of scenes without a picture<select id="style"><option value="midnight">Midnight</option><option value="vivid">Vivid</option><option value="clean">Clean light</option></select></label>
+ <label>Shape<select id="format"><option value="9:16">Vertical 9:16 (Shorts, Reels)</option><option value="1:1">Square 1:1</option><option value="16:9">Wide 16:9</option></select></label>
+ <label>Quality<select id="quality"><option value="high">High</option><option value="standard">Standard (faster)</option></select></label>
+ <label>Captions<select id="captions"><option value="word">One word at a time</option><option value="phrase">Phrase with highlight</option><option value="none">None</option></select></label>
+ <label class="row"><input id="embers" type="checkbox" checked>Drifting sparks on pictures</label>
+ <label>Channel logo (PNG)<input id="logo" type="file" accept="image/png,image/webp,image/jpeg"></label><div class="kept" id="logokept" hidden></div>
+ <label class="row"><input id="outro" type="checkbox" checked>End with logo screen</label>
+ <label>End screen text<input id="outrotext" type="text" maxlength="60" placeholder="Channel name"></label>
+ <label class="row" id="stockrow" hidden><input id="stock" type="checkbox">Use stock footage</label>
+ <label>Background music (optional)<input id="music" type="file" accept=".mp3,.wav,.m4a,.ogg"></label><div class="kept" id="musickept" hidden></div>
+</section>
+<section><div class="links" id="tools" hidden style="margin:0 0 12px"><button id="paint" hidden>Paint all scenes with AI</button><button id="prompts">Get picture prompts</button><button id="bulk">Upload pictures in scene order</button><input id="bulkf" type="file" multiple accept="image/jpeg,image/png,image/webp,.mp4,.mov,.webm,.mkv" hidden></div><div id="scenes"><div class="card empty">Paste a script or add your own audio, then choose <b>Create scenes</b>. You can edit every line and visual before making the video.</div></div></section>
+<section class="card stick">
+ <h2 id="vt">Preview</h2>
+ <img id="view" alt="Scene preview" hidden><video id="video" controls playsinline hidden style="width:100%;max-height:66vh;border-radius:10px;background:#000"></video>
+ <button class="main" id="go" disabled>Make video</button>
+ <div id="prog" hidden><p id="stage" role="status"></p><progress id="bar" max="1" value="0"></progress><button id="stop">Cancel</button></div>
+ <p id="msg" role="alert"></p>
+ <div class="links" id="dl" hidden><a id="d1">Download MP4</a><a id="d2">Captions (.srt)</a><a id="d3">Transcript (.txt)</a></div>
+</section>
+</main>
+<dialog id="signin" aria-labelledby="sih"><form id="sif"><h2 id="sih">Sign in</h2><label>Email<input id="email" type="email" autocomplete="username" required></label><label>Password<input id="pw" type="password" autocomplete="current-password" required></label>
+<button class="main" id="sib">Sign in</button><p id="sim" role="alert" style="font-size:13px;color:var(--bad);margin:8px 0 0"></p></form></dialog>
+<dialog id="lib" style="width:min(680px,94vw)"><h2 id="lt"></h2><div id="ll" style="max-height:60vh;overflow:auto"></div><p id="lm" role="alert" style="font-size:13px;color:var(--bad)"></p><div class="links"><button id="lc">Close</button></div></dialog>
+<dialog id="pick"><h2>Choose an illustration</h2><input type="text" id="q" aria-label="Search illustrations" placeholder="Search, e.g. rocket"><div id="grid"></div>
+<button id="rm">Remove this visual</button> <button id="cl">Close</button></dialog>
+<dialog id="pd"><h2>Picture prompts</h2><p style="margin:0;color:var(--mute);font-size:13px">Paste them one at a time into the same chat of any AI image app, so the characters stay alike. Save the pictures as 1, 2, 3… and use “Upload pictures in scene order”.</p>
+<p id="pnote" role="alert" style="font-size:13px;color:var(--bad)"></p><div id="plist" style="max-height:52vh;overflow:auto"></div><div class="links"><button id="psave">Download as .txt</button><button id="pclose">Close</button></div></dialog>
+<script>
+const $=i=>document.getElementById(i);let scenes=[],sel=0,job=null,target=null,music=null,logo=null,cfg={},cloud=false,names={},painting=false,listening=false,recording=null,narration=null,pt,pseq=0;
+const say=(t,bad)=>{$('msg').textContent=t||'';$('msg').className=bad?'bad':''};
+async function api(u,body,raw,method='POST'){const o=body===undefined?{method:method==='DELETE'?method:'GET'}:body instanceof FormData?{method,body}:{method,headers:{'Content-Type':'application/json'},body:JSON.stringify(body)};
+ let r;try{r=await fetch(u,o)}catch{throw Error('The app is not responding. Check that it is still running.')}
+ if(r.status===401&&u!=='/api/login'){askLogin();throw Error('Please sign in to continue.')}if(!r.ok){let d;try{d=(await r.json()).detail}catch{}throw Error(typeof d==='string'?d:'Request failed ('+r.status+').')}return raw?r.blob():r.json()}
+const guard=f=>async(...a)=>{try{say();await f(...a)}catch(e){say(e.message,true)}};
+const look=()=>({style:$('style').value,format:$('format').value,captions:$('captions').value,embers:$('embers').checked,logo});
+function preview(beat=0){clearTimeout(pt);if(!scenes[sel])return;pt=setTimeout(guard(async()=>{if(!scenes[sel])return;const n=++pseq,b=await api('/api/preview',{...look(),scene:scenes[sel],index:sel,beat},true);
+ if(n!==pseq)return;URL.revokeObjectURL($('view').src);$('view').src=URL.createObjectURL(b);$('view').hidden=false;$('video').hidden=true;$('video').pause();$('vt').textContent='Preview: scene '+(sel+1)}),150)}
+const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
+function draw(){const box=$('scenes');box.replaceChildren(...scenes.map((s,i)=>{
+ const ta=el('textarea',{value:s.text,rows:2,maxLength:600,ariaLabel:'Scene '+(i+1)+' text'});
+ ta.onfocus=()=>pickScene(i);ta.onchange=guard(async()=>{if(!ta.value.trim()){ta.value=s.text;return}const n=await api('/api/scene',{text:ta.value,media:s.media,section:s.section||'',take:s.take||null});scenes[scenes.indexOf(s)]=n;draw();preview()});
+ const chips=el('div',{className:'chips'});
+ if(s.media)chips.append(el('button',{className:'chip',textContent:'Remove '+(s.kind||'file')+' ✕',title:'Remove file',onclick:e=>{e.stopPropagation();s.media=null;sel=i;draw();preview()}}));
+ else s.beats.forEach((b,j)=>{const c=el('button',{className:'chip',title:'Change visual'});if(b.kind==='icon')c.append(el('img',{src:'/api/icon/'+b.value+'.svg',alt:b.value.replaceAll('-',' ')}));else c.append(b.value.replaceAll('|',', ').slice(0,40));
+  c.append(el('span',{textContent:'on “'+(s.text.split(/\s+/)[b.word]||'')+'”'}));c.onclick=e=>{e.stopPropagation();pickScene(i,j);target=[i,j];$('rm').disabled=s.beats.length<2;$('q').value='';$('grid').replaceChildren();$('pick').showModal()};chips.append(c)});
+ const f=el('input',{type:'file',accept:'image/jpeg,image/png,image/webp,.mp4,.mov,.webm,.mkv',hidden:true});
+ f.onchange=guard(async()=>{if(!f.files[0])return;const d=new FormData();d.append('file',f.files[0]);say('Uploading…');s.media=(await api('/api/media',d)).id;s.kind=f.files[0].type.startsWith('video')?'video':'picture';say();sel=i;draw();preview()});
+ chips.append(el('button',{className:'chip',textContent:'Use my image or video',onclick:e=>{e.stopPropagation();f.click()}}),f);
+ chips.append(el('button',{className:'chip',textContent:'Copy picture prompt',onclick:guard(async e=>{e.stopPropagation();const p=(await api('/api/prompt',{text:s.text,art:$('art').value,format:$('format').value})).prompt;await navigator.clipboard.writeText(p);say('Prompt copied. Paste it into any AI image app, then upload the picture here.')})}));
+ if(cfg.art)chips.append(el('button',{className:'chip',textContent:s.media?'Repaint':'Paint',onclick:e=>{e.stopPropagation();paint([i])}}));
+ const mv=(d,l,t)=>el('button',{textContent:t,ariaLabel:l,title:l,disabled:!scenes[i+d],onclick:e=>{e.stopPropagation();[scenes[i],scenes[i+d]]=[scenes[i+d],scenes[i]];sel=i+d;draw();preview()}});
+ const del=el('button',{textContent:'✕',ariaLabel:'Delete scene',title:'Delete scene',disabled:scenes.length<2,onclick:e=>{e.stopPropagation();scenes.splice(i,1);sel=Math.min(sel,scenes.length-1);draw();preview()}});
+ return el('div',{className:'scene'+(i===sel?' on':''),onclick:()=>pickScene(i)},el('div',{className:'top'},'Scene '+(i+1),el('span',{},mv(-1,'Move up','↑'),mv(1,'Move down','↓'),del)),ta,chips)}))}
+function pickScene(i,b=0){if(sel!==i||b||$('view').hidden){sel=i;preview(b)}document.querySelectorAll('.scene').forEach((e,k)=>e.classList.toggle('on',k===i))}
+const showScenes=(list,rec)=>{scenes=list;narration=rec;sel=0;draw();preview();$('tools').hidden=false;$('go').disabled=!!job};
+const showRec=()=>{$('recbox').hidden=!recording;document.querySelectorAll('.tts').forEach(e=>e.hidden=!!recording)};
+$('openrec').onclick=()=>$('rec').click();$('rec').onchange=guard(async()=>{const f=$('rec').files[0];if(!f)return;$('rec').value='';const d=new FormData();d.append('file',f);say('Uploading '+f.name+'…');recording=(await api('/api/media',d)).id;$('recname').textContent=f.name;showRec();say('Audio added. Choose Create scenes.')});
+$('recrm').onclick=()=>{recording=null;showRec();if(narration){scenes=[];narration=null;$('go').disabled=true;$('tools').hidden=true;$('view').hidden=true;emptyScenes()}say()};
+function emptyScenes(){$('go').disabled=true;$('tools').hidden=true;$('scenes').replaceChildren(el('div',{className:'card empty',textContent:'Paste a script or add audio, then choose Create scenes.'}))}
+$('plan').onclick=guard(async()=>{if(recording){if(job)throw Error('Please wait for the current task to finish.');listening=recording;try{job=(await api('/api/listen',{audio:recording,language:$('reclang').value,script:$('script').value})).id}catch(e){listening=false;throw e}$('go').disabled=true;$('prog').hidden=false;return poll()}
+ const r=await api('/api/plan',{script:$('script').value});showScenes(r.scenes,null);const L=r.language;if(!$('voice').value.startsWith(L+'-')&&!(L==='en'&&!$('voice').value.includes('Neural')))$('voice').value=Object.keys(cfg.voices).find(v=>L==='en'?!v.includes('Neural'):v.startsWith(L+'-'))});
+$('open').onclick=()=>$('file').click();$('file').onchange=guard(async()=>{if($('file').files[0]){$('script').value=await $('file').files[0].text();$('file').value='';$('plan').click()}});
+['style','format','captions','embers'].forEach(i=>$(i).onchange=()=>preview());$('speed').oninput=()=>$('sv').textContent=(+$('speed').value).toFixed(2);
+$('logo').onchange=guard(async()=>{const f=$('logo').files[0];if(f){logo=null;const d=new FormData();d.append('file',f);logo=(await api('/api/media',d)).id;names.logo=f.name}kept();preview()});
+$('bulk').onclick=()=>$('bulkf').click();$('bulkf').onchange=guard(async()=>{const fs=[...$('bulkf').files].sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));$('bulkf').value='';
+ for(let i=0;i<Math.min(fs.length,scenes.length);i++){say('Uploading '+(i+1)+' of '+fs.length+'…');const d=new FormData();d.append('file',fs[i]);scenes[i].media=(await api('/api/media',d)).id;scenes[i].kind=fs[i].type.startsWith('video')?'video':'picture'}
+ say(fs.length>scenes.length?'Only the first '+scenes.length+' files were used, one per scene.':'');draw();preview()});
+const paint=guard(async only=>{if(job)throw Error('Please wait for the current task to finish.');const list=scenes.slice(),n=only?1:list.filter(s=>!s.media).length;if(!only&&n>1&&!confirm('Paint '+n+' pictures? Google charges your Gemini account for each one.'))return;
+ job=(await api('/api/paint',{scenes,only,art:$('art').value,format:$('format').value})).id;painting=list;$('go').disabled=true;$('prog').hidden=false;poll()});
+$('prompts').onclick=guard(async()=>{const b=$('prompts');b.disabled=true;b.textContent='Writing prompts…';try{
+ const r=await api('/api/prompts',{scenes,art:$('art').value,format:$('format').value});$('pnote').textContent=r.note;
+ $('plist').replaceChildren(...r.prompts.map((p,i)=>el('div',{style:'border-top:1px solid var(--line);padding:10px 0'},el('div',{style:'display:flex;justify-content:space-between;align-items:center;margin-bottom:4px'},el('b',{textContent:'Scene '+(i+1)}),
+  el('button',{textContent:'Copy',onclick:async e=>{const t=e.currentTarget;try{await navigator.clipboard.writeText(p);t.textContent='Copied'}catch{t.textContent='Select the text to copy'}}})),el('div',{textContent:p,style:'font-size:13px'}))));
+ $('psave').onclick=()=>{const u=URL.createObjectURL(new Blob([r.prompts.map((p,i)=>'Scene '+(i+1)+'\n'+p).join('\n\n')+'\n'],{type:'text/plain'}));el('a',{href:u,download:'picture-prompts.txt'}).click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
+ $('pd').showModal()}finally{b.disabled=false;b.textContent='Get picture prompts'}});$('pclose').onclick=()=>$('pd').close();
+$('paint').onclick=()=>paint(null);
+$('music').onchange=guard(async()=>{const f=$('music').files[0];if(!f)return;music=null;const d=new FormData();d.append('file',f);music=(await api('/api/media',d)).id;names.music=f.name;kept()});
+let qt;$('q').oninput=()=>{clearTimeout(qt);qt=setTimeout(async()=>{const r=await api('/api/icons?q='+encodeURIComponent($('q').value));
+ $('grid').replaceChildren(...(r.length?r.map(n=>el('button',{title:n.replaceAll('-',' '),onclick:()=>{const b=scenes[target[0]].beats[target[1]];b.kind='icon';b.value=n;b.label='';$('pick').close();draw();preview(target[1])}},el('img',{src:'/api/icon/'+n+'.svg',alt:n.replaceAll('-',' ')}))):[$('q').value?'No matches. Try another word.':'']))},200)};
+$('rm').onclick=()=>{scenes[target[0]].beats.splice(target[1],1);$('pick').close();draw();preview()};$('cl').onclick=()=>$('pick').close();
+$('go').onclick=guard(async()=>{$('dl').hidden=true;job=(await api('/api/render',{...look(),scenes,narration,voice:$('voice').value,speed:+$('speed').value,quality:$('quality').value,music,stock:$('stock').checked,outro:$('outro').checked,outro_text:$('outrotext').value.trim(),title:$('pname').value.trim(),project_id:cloud?await save():null})).id;if(cloud)localStorage.job=job;$('go').disabled=true;$('prog').hidden=false;poll()});
+$('stop').onclick=guard(()=>api('/api/jobs/'+job+'/cancel',{}));
+async function poll(){let j;try{j=await api('/api/jobs/'+job)}catch(e){end();say(e.message,true);return}
+ $('bar').value=j.progress;if(painting&&j.images){let ch=false;for(const[i,m]of Object.entries(j.images)){const s=painting[i];if(s.painted!==m){s.media=s.painted=m;s.kind='picture';ch=true}}if(ch){draw();preview()}}$('stage').textContent=j.message+' ('+Math.round(j.progress*100)+'%)';if(j.status==='running')return setTimeout(poll,700);
+ const u='/api/jobs/'+job+'/file/',wasPaint=painting,heard=listening;end();if(j.status==='failed')return say(j.message,true);if(j.status==='cancelled')return say('Cancelled.');if(heard){if(recording===heard)showScenes(j.scenes,heard);return}if(wasPaint)return;
+ showVideo(u)}
+function showVideo(u){clearTimeout(pt);pseq++;$('video').src=u+'mp4';$('video').hidden=false;$('view').hidden=true;$('vt').textContent='Your video';['mp4','srt','txt'].forEach((k,i)=>$('d'+(i+1)).href=u+k+'?download=true');$('dl').hidden=false}
+const kept=()=>{for(const[k,v,clear]of[['logo',logo,()=>logo=null],['music',music,()=>music=null]]){const b=$(k+'kept');b.hidden=!v;b.replaceChildren('Using '+(names[k]||'your file')+' ',el('button',{textContent:'Remove',onclick:()=>{clear();$(k).value='';kept();preview()}}))}};
+/* Online version only: sign-in, saved projects and the list of finished videos. */
+const FIELDS=['script','art','voice','speed','style','format','quality','captions','outrotext','reclang'],CHECKS=['embers','outro','stock'];
+let project=null,lastSaved='',saving=null,blank;
+const state=()=>({...Object.fromEntries(FIELDS.map(i=>[i,$(i).value])),...Object.fromEntries(CHECKS.map(i=>[i,$(i).checked])),scenes,recording,narration,logo,music,names:{...names,rec:$('recname').textContent}});
+function restore(d){FIELDS.forEach(i=>{if(d[i]!==undefined)$(i).value=d[i]});CHECKS.forEach(i=>$(i).checked=!!d[i]);$('sv').textContent=(+$('speed').value).toFixed(2);
+ recording=d.recording;logo=d.logo;music=d.music;Object.assign(names,{logo:'',music:''},d.names);$('recname').textContent=names.rec||'';['logo','music'].forEach(i=>$(i).value='');showRec();kept();$('dl').hidden=$('video').hidden=$('view').hidden=true;$('video').pause();$('vt').textContent='Preview';
+ if(d.scenes.length)showScenes(d.scenes,d.narration);else{scenes=[];narration=null;emptyScenes()}}
+const snapshot=()=>JSON.stringify([$('pname').value.trim(),state()]);
+async function save(){while(saving)await saving.catch(()=>{});const now=snapshot();if(now===lastSaved&&project)return project;
+ $('saved').textContent='Saving…';saving=(async()=>{const[name,data]=JSON.parse(now);const row=await api('/api/projects'+(project?'/'+project:''),{name:name||'Untitled',data},false,project?'PATCH':'POST');project=row.id;localStorage.project=project;lastSaved=now})();
+ try{await saving;$('saved').textContent='Saved'}catch(e){$('saved').textContent='Not saved';throw e}finally{saving=null}return project}
+const dirty=()=>snapshot()!==lastSaved&&(project||scenes.length||$('script').value.trim()||recording);
+async function openProject(id){const p=await api('/api/projects/'+id);project=p.id;localStorage.project=id;$('pname').value=p.name;restore(p.data);lastSaved=snapshot();$('saved').textContent='Saved'}
+function fresh(){project=null;localStorage.removeItem('project');$('pname').value='';restore(JSON.parse(blank));lastSaved=snapshot();$('saved').textContent='';say()}
+const busyCheck=()=>{if(job)throw Error('Please wait for the current task to finish.')};
+const lguard=f=>async(...a)=>{try{$('lm').textContent='';await f(...a)}catch(e){$('lm').textContent=e.message}};
+const day=t=>new Date(t).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'});
+function library(title,rows,empty){$('lt').textContent=title;$('lm').textContent='';$('ll').replaceChildren(...(rows.length?rows:[el('p',{textContent:empty})]));if(!$('lib').open)$('lib').showModal()}
+const projectList=async()=>library('My projects',(await api('/api/projects')).map(p=>el('div',{className:'item'},el('span',{},p.name,el('small',{textContent:day(p.updated_at)})),el('button',{textContent:'Open',onclick:lguard(async()=>{busyCheck();if(dirty())await save();await openProject(p.id);$('lib').close()})}),
+ el('button',{textContent:'Delete',onclick:lguard(async()=>{if(p.id===project)busyCheck();if(!confirm('Delete “'+p.name+'” and the files uploaded to it? Finished videos are kept.'))return;await api('/api/projects/'+p.id,undefined,false,'DELETE');if(p.id===project)fresh();await projectList()})}))),'No saved projects yet.');
+const videoList=async()=>library('My videos',(await api('/api/videos')).map(v=>{const u='/api/jobs/'+v.id.replaceAll('-','')+'/file/',link=(k,t)=>el('a',{href:u+k+'?download=true',textContent:t});return el('div',{className:'item'},el('span',{},v.title,el('small',{textContent:day(v.created_at)+' · '+v.format+' · '+Math.floor(v.seconds/60)+':'+String(Math.floor(v.seconds%60)).padStart(2,'0')+' · '+(v.bytes/1048576).toFixed(1)+' MB'})),
+ el('button',{textContent:'Watch',onclick:()=>{$('lib').close();showVideo(u)}}),link('mp4','MP4'),link('srt','Captions'),link('txt','Transcript'),el('button',{textContent:'Delete',onclick:lguard(async()=>{if(!confirm('Delete the video “'+v.title+'”? This cannot be undone.'))return;await api('/api/videos/'+v.id,undefined,false,'DELETE');await videoList()})}))}),'No finished videos yet.');
+function askLogin(){document.querySelectorAll('dialog[open]').forEach(d=>d!==$('signin')&&d.close());if(!$('signin').open)$('signin').showModal()}
+$('signin').oncancel=e=>e.preventDefault();
+$('sif').onsubmit=async e=>{e.preventDefault();$('sib').disabled=true;$('sim').textContent='';try{await api('/api/login',{email:$('email').value,password:$('pw').value});$('pw').value='';$('signin').close();if(!cfg.voices)await boot();else say()}catch(x){$('sim').textContent=x.message}finally{$('sib').disabled=false}};
+$('out').onclick=guard(async()=>{if(dirty())await save();await api('/api/logout',{});location.reload()});
+$('pnew').onclick=guard(async()=>{busyCheck();if(dirty())await save();fresh()});$('popen').onclick=guard(projectList);$('vopen').onclick=guard(videoList);$('lc').onclick=()=>$('lib').close();
+setInterval(()=>{if(cloud&&cfg.voices&&!saving&&!$('signin').open&&dirty())save().catch(()=>{})},4000);
+addEventListener('beforeunload',e=>{if(cloud&&cfg.voices&&dirty())e.preventDefault()});
+function end(){job=null;localStorage.removeItem('job');painting=listening=false;$('go').disabled=!scenes.length;$('prog').hidden=true}
+async function boot(){if(cloud)say('Starting the video engine. The first time in a while can take a minute…');const c=await api('/api/config');$('paint').hidden=!c.art;$('voice').append(...Object.entries(c.voices).map(([v,n])=>new Option(n,v)));$('stockrow').hidden=!c.stock;cfg=c;
+ if(!cloud)return;$('bar2').hidden=false;blank=JSON.stringify(state());lastSaved=snapshot();say();
+ if(localStorage.project)await openProject(localStorage.project).catch(()=>fresh());
+ if(localStorage.job){job=localStorage.job;$('go').disabled=true;$('prog').hidden=false;poll()}}
+guard(async()=>{let r;try{r=await fetch('/api/me')}catch{throw Error('The app is not responding. Check your connection.')}cloud=r.status!==404;if(r.status===401)return askLogin();await boot()})();
+</script></body></html>

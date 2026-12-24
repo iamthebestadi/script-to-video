@@ -1,0 +1,11 @@
+edge-tts==7.4.2
+fastapi==0.168.4
+faster-whisper==1.2.1
+httpx==0.29.0
+kokoro-onnx==0.6.1
+numpy==2.5.5
+python-multipart==0.0.37
+resvg_py==0.6.0
+skia-python==144.1
+uharfbuzz==0.57.0
+uvicorn==0.58.0

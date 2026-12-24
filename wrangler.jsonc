@@ -1,0 +1,14 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "script-to-video",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./static", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
+  "r2_buckets": [{ "binding": "FILES", "bucket_name": "script-to-video" }],
+  // Both are public values. ALLOWED_EMAIL is a secret; see README.
+  "vars": { "SUPABASE_URL": "https://dxkqmoddpxzrvtuzcwrs.supabase.co", "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_joihEuXzSRH14_GtdWeYxw_kSaucCQW" },
+  "containers": [{ "class_name": "Studio", "image": "./Dockerfile", "instance_type": "standard-4", "max_instances": 1 }],
+  "durable_objects": { "bindings": [{ "name": "STUDIO", "class_name": "Studio" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Studio"] }],
+  "observability": { "enabled": true }
+}

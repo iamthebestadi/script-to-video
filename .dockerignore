@@ -1,0 +1,7 @@
+*
+!requirements.txt
+!setup_models.py
+!assets
+!static
+!app
+**/__pycache__
