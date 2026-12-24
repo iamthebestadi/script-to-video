@@ -13,6 +13,13 @@ Needs Python 3.11+ and ffmpeg. On Linux also `libegl1 libgl1`.
 
 Open http://localhost:8000. This local version has no login, so do not expose it to the internet. For that, see *Online version*.
 
+## Run free in GitHub Codespaces
+
+On the repository page: *Code*, *Codespaces*, *Create codespace on main*. The first start installs everything and downloads about 2 GB; then the app opens in a new tab (or open port 8000 under *Ports*). Keep that port **private**, because this version has no login.
+
+- Personal GitHub accounts get 120 free core-hours a month: about 30 hours on the 4-core machine used here. Stop the codespace when you finish.
+- Download your videos. GitHub deletes a codespace that has not been used for a while, with everything in it.
+
 ## Script notes
 
 - `[brackets]` are not spoken. The last note on a line becomes the stock-footage search.

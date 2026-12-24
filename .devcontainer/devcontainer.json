@@ -1,0 +1,10 @@
+{
+  "name": "Script to Video",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
+  "hostRequirements": { "cpus": 4 },
+  "postCreateCommand": "sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg libegl1 libgl1 python3-venv && python3 -m venv .venv && .venv/bin/pip install --no-cache-dir -r app/requirements.txt && .venv/bin/python setup_models.py",
+  "postAttachCommand": ".venv/bin/python -m uvicorn app.server:app --port 8000",
+  "forwardPorts": [8000],
+  // Keep the port private: this version has no sign-in of its own.
+  "portsAttributes": { "8000": { "label": "Script to Video", "onAutoForward": "openBrowser" } }
+}
